@@ -41,6 +41,12 @@ public class ConsoleMenu {
         System.out.println("Customer name:");
         String customerName = scanner.nextLine();
 
+        while(customerName.isBlank())
+        {
+            System.out.println("Customer name cannot be empty! Enter a new name:");
+            customerName = scanner.nextLine();
+        }
+
         currentOrder = Order.builder()
                 .customerName(customerName)
                 .build();
@@ -59,12 +65,20 @@ public class ConsoleMenu {
         System.out.println("Quantity:");
         int quantity = Integer.parseInt(scanner.nextLine());
 
-        currentOrder.addItem(new OrderItem(itemName, price, quantity));
-        System.out.println("Item added to order");
+        if(currentOrder.addItem(new OrderItem(itemName, price, quantity)))
+            System.out.println("Item added to order");
+        else
+            System.out.println("Item couldnt be added because its already paid!");
+
     }
 
     private void viewOrder(){
         // TODO: check if order exists
+        if(currentOrder == null)
+        {
+            System.out.println("No active order found");
+            return;
+        }
 
         System.out.println("Customer: " + currentOrder.getCustomerName());
         System.out.println("Status: " +  currentOrder.getStatus());
@@ -79,6 +93,7 @@ public class ConsoleMenu {
 
     private void payOrder(){
         // TODO: check if order exists
+        if(currentOrder == null) return;
 
         System.out.println("""
                 Select payment method:
@@ -111,12 +126,19 @@ public class ConsoleMenu {
 
     private  PaymentMethod createPaypalPayment(){
         // TODO
-        return null;
+        System.out.println("Email address:");
+        String email = scanner.nextLine();
+        return PaymentMethodFactory.createPaypalPayment(email);
     }
 
     private PaymentMethod createGiftCardPayment(){
         // TODO
-        return null;
+        System.out.println("Gift Card Code:");
+        String code = scanner.nextLine();
+        System.out.println("Gift Card Balance:");
+        double balance = scanner.nextDouble();
+        scanner.nextLine();
+        return PaymentMethodFactory.createGiftCardPayment(code,balance);
     }
 
     private void printMenu(){

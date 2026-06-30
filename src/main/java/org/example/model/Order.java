@@ -15,14 +15,26 @@ public class Order {
         this.status = OrderStatus.NEW;
     }
 
-    public void addItem(OrderItem item){
+    public boolean addItem(OrderItem item){
         // TODO: prevent adding items if order is already paid
+
+        if(status == OrderStatus.PAID)
+        {
+            return false;
+        }
         items.add(item);
+        return true;
     }
 
     public double calculateTotal(){
         // TODO: calculate total from all order items (including discounts)
-        return 0;
+        double total = 0;
+        for (OrderItem item : items)
+        {
+            total += item.calculateTotal();
+        }
+        total = discount.apply(total);
+        return total;
     }
 
     public void markAsPaid(){
@@ -63,6 +75,9 @@ public class Order {
         }
         public Order build(){
             // TODO: validate customerName
+            if (customerName == null || customerName.isBlank()) {
+                customerName = "Unknown Customer";
+            }
             return new Order(this);
         }
     }
